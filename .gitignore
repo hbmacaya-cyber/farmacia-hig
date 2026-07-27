@@ -13,6 +13,9 @@ dist-ssr
 *.local
 .env
 
+# Configuracion personal de Claude Code (no se comparte)
+.claude/settings.local.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

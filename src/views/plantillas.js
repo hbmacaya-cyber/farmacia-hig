@@ -1,6 +1,6 @@
 // Pantalla: Plantillas — plantillas de medicamentos por paciente.
 import { sb } from '../supabase.js'
-import { esc } from '../util.js'
+import { esc, msgErrPlantilla, mismoNombre } from '../util.js'
 
 let allPlantillas = []
 let currentPlt = { id: null, nombre: '' }
@@ -150,11 +150,18 @@ async function nptGuardar() {
   if (!nombre) { document.getElementById('npt-save-err').textContent = 'Ingresá un nombre para la plantilla.'; document.getElementById('npt-save-err').className = 'err'; return }
   const errEl = document.getElementById('npt-save-err'); errEl.textContent = 'Guardando…'; errEl.className = ''
   try {
+    // No permitir dos plantillas con el mismo nombre para el mismo paciente.
+    const previas = await sb('GET', 'plantillas', null, `?paciente_id=eq.${npt.paciente.id}&select=nombre`)
+    if (previas.some(p => mismoNombre(p.nombre, nombre))) {
+      errEl.className = 'err'
+      errEl.textContent = `El paciente ya tiene una plantilla llamada "${nombre}". Elegí otro nombre.`
+      return
+    }
     const [plt] = await sb('POST', 'plantillas', { nombre, paciente_id: npt.paciente.id })
     for (const p of npt.productos) await sb('POST', 'plantillas_productos', { plantilla_id: plt.id, ...p })
     errEl.className = 'ok'; errEl.textContent = `✓ Plantilla "${nombre}" creada con ${npt.productos.length} medicamento${npt.productos.length !== 1 ? 's' : ''}.`
     setTimeout(() => { document.getElementById('plt-form').innerHTML = ''; renderPlantillas() }, 900)
-  } catch (e) { errEl.className = 'err'; errEl.textContent = 'Error: ' + e.message }
+  } catch (e) { errEl.className = 'err'; errEl.textContent = msgErrPlantilla(e) }
 }
 
 // ── Ver/editar productos de una plantilla (modal) ──────────────────────────

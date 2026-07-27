@@ -1,6 +1,6 @@
 // Pantalla: Recetas — listado, ver/editar y asistente de nueva receta.
 import { sb } from '../supabase.js'
-import { esc } from '../util.js'
+import { esc, escAttr, msgErrPlantilla, mismoNombre } from '../util.js'
 
 let allRecetas = []
 let searchResults = []
@@ -108,7 +108,7 @@ async function saveReceta(id) {
 
 // ── Asistente de nueva receta ──────────────────────────────────────────────
 function showWizReceta() {
-  wiz = { step: 1, paciente: null, plantilla: null, pltProds: [] }
+  wiz = { step: 1, paciente: null, plantilla: null, pltProds: [], plts: [], catalogo: null }
   renderWiz()
 }
 function wizGoto(n) { wiz.step = n; renderWiz() }
@@ -150,6 +150,7 @@ async function renderWizBody() {
   if (wiz.step === 2) {
     let pts = []
     try { pts = await sb('GET', 'plantillas', null, `?paciente_id=eq.${wiz.paciente.id}&select=*`) } catch (e) {}
+    wiz.plts = pts
     el.innerHTML = `<div class="card">
       <p style="font-size:12px;color:var(--text2);margin-bottom:3px">Paciente</p>
       <p style="font-weight:500;margin-bottom:14px">${wiz.paciente.apellidos}, ${wiz.paciente.nombres} — DNI ${wiz.paciente.dni}</p>
@@ -182,21 +183,102 @@ async function renderWizBody() {
         <div class="row"><label>Fecha de recepción</label><input type="date" id="wd-frecep" value="${new Date().toISOString().slice(0, 10)}"/></div>
         <div class="row"><label>Observaciones</label><input id="wd-obs"/></div>
       </div>
-      ${wiz.pltProds.length ? `<p style="font-weight:500;margin-bottom:8px">Productos (${wiz.pltProds.length})</p>
-        <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px"><table>
-          <thead><tr><th>Producto</th><th>Cantidad</th><th>Origen</th></tr></thead>
-          <tbody>${wiz.pltProds.map(p => `<tr>
-            <td>${p.producto || '—'} ${p.categoria ? `<span style="color:#aaa;font-size:11px">[${p.categoria}]</span>` : ''}</td>
-            <td>${p.cantidad || '—'}</td><td style="font-size:12px">${p.origen_producto || '—'}</td>
-          </tr>`).join('')}</tbody></table></div>`
-        : '<p style="color:#aaa;font-size:13px;margin-bottom:12px">La plantilla no tiene productos cargados.</p>'}
+      <div id="wiz-prods"></div>
       <div style="display:flex;gap:8px">
         <button class="btn-s" onclick="wizGoto(2)">← Atrás</button>
         <button class="btn-p" onclick="wizSubmit()">Crear receta</button>
       </div>
       <p id="w-err3" class="err" style="min-height:14px;margin-top:6px"></p>
     </div>`
+    renderWizProds()
+    // Catálogo de productos (para el desplegable de "Agregar"); se carga una sola vez.
+    if (!wiz.catalogo) {
+      sb('GET', 'listado_productos', null, '?select=*&order=categoria.asc,producto.asc&limit=500')
+        .then(lp => { wiz.catalogo = lp }).catch(() => { wiz.catalogo = [] })
+    }
   }
+}
+
+// ── Paso 3: revisar/editar los productos de la plantilla ───────────────────
+// Los cambios se guardan en la plantilla; el trigger de la base los copia
+// a la receta en el momento de crearla.
+function renderWizProds() {
+  const el = document.getElementById('wiz-prods'); if (!el) return
+  const ps = wiz.pltProds
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <p style="font-weight:500">Productos de la plantilla (${ps.length})</p>
+      <button class="btn-p btn-sm" onclick="wizShowAddProd()">+ Agregar</button>
+    </div>
+    <p style="font-size:11px;color:var(--text2);margin-bottom:10px">Revisá la medicación antes de crear la receta. Lo que edites acá queda guardado en la plantilla.</p>
+    ${ps.length ? `<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px"><table>
+        <thead><tr><th>Producto</th><th>Cantidad</th><th>Origen</th><th></th></tr></thead>
+        <tbody>${ps.map(p => `<tr>
+          <td>${p.producto || '—'} ${p.categoria ? `<span style="color:#aaa;font-size:11px">[${p.categoria}]</span>` : ''}</td>
+          <td>${p.cantidad || '—'}</td><td style="font-size:12px">${p.origen_producto || '—'}</td>
+          <td><button class="btn-danger" onclick="wizDelProd(${p.id})">×</button></td>
+        </tr>`).join('')}</tbody></table></div>`
+      : '<p style="color:#aaa;font-size:13px;margin-bottom:12px">La plantilla no tiene productos cargados.</p>'}
+    <div id="wiz-add-prod"></div>`
+}
+async function wizRecargarProds() {
+  try { wiz.pltProds = await sb('GET', 'plantillas_productos', null, `?plantilla_id=eq.${wiz.plantilla.id}&select=*`) } catch (e) { }
+  renderWizProds()
+}
+async function wizShowAddProd() {
+  const el = document.getElementById('wiz-add-prod'); if (!el) return
+  if (!wiz.catalogo) { // por si todavía no terminó de cargar
+    el.innerHTML = '<p class="loading" style="font-size:12px">Cargando catálogo…</p>'
+    try { wiz.catalogo = await sb('GET', 'listado_productos', null, '?select=*&order=categoria.asc,producto.asc&limit=500') } catch (e) { wiz.catalogo = [] }
+    if (!document.getElementById('wiz-add-prod')) return
+  }
+  const lp = wiz.catalogo
+  el.innerHTML = `
+    <div style="background:#f8f8f5;border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:12px">
+      <p style="font-size:12px;font-weight:500;margin-bottom:10px">Agregar producto</p>
+      <div class="g2" style="margin-bottom:10px">
+        <div class="row" style="grid-column:span 2"><label>Del catálogo (opcional)</label>
+          <select id="wp-sel" onchange="wizAutoFillProd()">
+            <option value="">— Seleccionar del catálogo —</option>
+            ${lp.map(p => `<option value="${p.id}" data-cat="${escAttr(p.categoria || '')}" data-nom="${escAttr(p.producto || '')}">${p.categoria ? `[${p.categoria}] ` : ''}${p.producto || ''}</option>`).join('')}
+          </select></div>
+        <div class="row"><label>Categoría</label><input id="wp-cat" placeholder="Ej: Insulinas"/></div>
+        <div class="row"><label>Producto *</label><input id="wp-nom" placeholder="Nombre del medicamento"/></div>
+        <div class="row"><label>Cantidad</label><input id="wp-cant" placeholder="Ej: 2 cajas"/></div>
+        <div class="row"><label>Origen</label>
+          <select id="wp-orig"><option value="GEMPRO">GEMPRO</option><option value="Farmacia HIG">Farmacia HIG</option></select></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-p btn-sm" onclick="wizAddProd()">Agregar</button>
+        <button class="btn-s btn-sm" onclick="document.getElementById('wiz-add-prod').innerHTML=''">Cancelar</button>
+      </div>
+      <p id="wp-err" class="err" style="min-height:14px"></p>
+    </div>`
+}
+function wizAutoFillProd() {
+  const s = document.getElementById('wp-sel'), o = s.options[s.selectedIndex]
+  if (o.value) { document.getElementById('wp-cat').value = o.dataset.cat || ''; document.getElementById('wp-nom').value = o.dataset.nom || '' }
+}
+async function wizAddProd() {
+  const errEl = document.getElementById('wp-err')
+  const nom = document.getElementById('wp-nom')?.value.trim()
+  if (!nom) { errEl.textContent = 'El nombre del producto es requerido.'; return }
+  errEl.textContent = ''
+  const sid = document.getElementById('wp-sel')?.value
+  try {
+    await sb('POST', 'plantillas_productos', {
+      plantilla_id: wiz.plantilla.id, producto_id: sid ? +sid : null,
+      categoria: document.getElementById('wp-cat').value.trim() || null, producto: nom,
+      cantidad: document.getElementById('wp-cant').value.trim() || null,
+      origen_producto: document.getElementById('wp-orig').value,
+    })
+    await wizRecargarProds()
+  } catch (e) { const el2 = document.getElementById('wp-err'); if (el2) el2.textContent = 'Error: ' + e.message }
+}
+async function wizDelProd(prodId) {
+  if (!confirm('¿Quitar este producto de la plantilla?')) return
+  try { await sb('DELETE', 'plantillas_productos', null, `?id=eq.${prodId}`); await wizRecargarProds() }
+  catch (e) { alert('Error: ' + e.message) }
 }
 async function wizBuscarPac() {
   const q = document.getElementById('wq')?.value.trim(); const el = document.getElementById('wresults'); if (!el || !q) return
@@ -230,11 +312,18 @@ async function wizSelPlt(id, nombre) {
   const b = document.getElementById('wbtn3'); if (b) b.disabled = false
 }
 async function wizCrearPlt() {
+  const errEl = document.getElementById('w-err2')
   const n = document.getElementById('wnpt-nom')?.value.trim(); if (!n) return
+  // No permitir dos plantillas con el mismo nombre para el mismo paciente.
+  if (wiz.plts.some(p => mismoNombre(p.nombre, n))) {
+    errEl.textContent = 'Ya existe una plantilla con ese nombre para este paciente. Elegí otro nombre.'
+    return
+  }
+  errEl.textContent = ''
   try {
     const [p] = await sb('POST', 'plantillas', { nombre: n, paciente_id: wiz.paciente.id })
     wiz.plantilla = p; wiz.pltProds = []; renderWiz()
-  } catch (e) { document.getElementById('w-err2').textContent = 'Error: ' + e.message }
+  } catch (e) { errEl.textContent = msgErrPlantilla(e) }
 }
 async function wizSubmit() {
   const err = document.getElementById('w-err3'); err.textContent = 'Creando…'; err.className = ''
@@ -252,4 +341,5 @@ async function wizSubmit() {
 Object.assign(window, {
   renderRecetas, filterRecetas, openReceta, saveReceta, showWizReceta, wizGoto,
   wizBuscarPac, wizSelPac, wizCrearPac, wizSelPlt, wizCrearPlt, wizSubmit,
+  wizShowAddProd, wizAutoFillProd, wizAddProd, wizDelProd,
 })

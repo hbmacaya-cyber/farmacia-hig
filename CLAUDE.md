@@ -65,11 +65,21 @@ modificar todo. **Pendiente prioritario:** agregar login (Supabase Auth) y polí
 - `pacientes` (id, **dni** ÚNICO, apellidos, nombres, telefono, cuil).
 - `listado_productos` (id, categoria, producto) — catálogo maestro de productos.
 - `plantillas` (id, paciente_id → pacientes, nombre) — plantilla de medicación de un paciente.
+  Índice ÚNICO `plantillas_paciente_nombre_uniq` sobre `(paciente_id, lower(btrim(nombre)))`:
+  un paciente no puede tener dos plantillas con el mismo nombre (sin distinguir
+  mayúsculas ni espacios). La app además avisa antes de intentar guardar.
 - `plantillas_productos` (id, plantilla_id → plantillas, producto_id, categoria, producto,
   cantidad, **origen_producto** ∈ 'GEMPRO' | 'Farmacia HIG').
 - `recetas` (id, plantilla_id, paciente_id, fecha_recepcion, medico, diagnostico, fecha_envio,
   fecha_disponible, fecha_retiro, observaciones, **estado** [columna generada]).
 - `recetas_productos` (id, receta_id → recetas, producto_id, categoria, producto, cantidad, origen_producto).
+
+### Productos de la receta (trigger automático)
+
+Al insertar en `recetas`, el trigger `trg_copiar_productos_receta` (función
+`copiar_productos_desde_plantilla`) copia los `plantillas_productos` de la plantilla elegida
+a `recetas_productos`. Por eso el paso 3 ("Detalles") del asistente permite editar los
+productos de la plantilla: lo que quede ahí es lo que se copia a la receta.
 
 ### Estado de una receta (columna generada, automática)
 
