@@ -20,7 +20,7 @@ document.querySelector('#app').innerHTML = `
       ${TABS.map((t, i) => `<button class="tn${i === 0 ? ' active' : ''}" id="tn-${t}" data-tab="${t}">${NOMBRES[t]}</button>`).join('')}
     </nav>
     <div class="hdr-right">
-      <span style="font-size:12px;color:#aaa">Farmacia HIG</span>
+      <span style="font-size:12px;color:var(--text3)">Farmacia HIG</span>
     </div>
   </header>
   <div class="container">

@@ -5,7 +5,15 @@ import { getMeses, fmtM, ddiff } from '../util.js'
 
 let allRecetas = [], rawProductos = []
 const CHARTS = {}
-const PAL = ['#1e56a0', '#2d7a4f', '#b45309', '#c0392b', '#5c3d9a', '#1a7a72', '#8b5e3c', '#c44d8b', '#3d7a1e', '#7a3a1a', '#1a5a7a', '#6b4fac']
+// Paleta de los gráficos: arranca en los azules/celestes de la app y sigue con
+// colores bien diferenciables entre sí (los gráficos necesitan distinguirse).
+const PAL = ['#1565c0', '#2f9bd4', '#0d3b66', '#7fb9e0', '#5a7c96', '#1a7a72',
+             '#2d7a4f', '#9a5b00', '#b3271e', '#5c3d9a', '#c44d8b', '#8b5e3c']
+// Colores de la hoja de estilos que Chart.js necesita como valor literal.
+const C_LINEA = '#dbe9f4', C_TEXTO = '#4a6a86', C_AZUL = '#1565c0', C_CELESTE = '#2f9bd4'
+Chart.defaults.color = C_TEXTO
+Chart.defaults.borderColor = C_LINEA
+Chart.defaults.font.family = "'IBM Plex Sans',system-ui,sans-serif"
 
 function pqty(s) { if (!s) return 1; const m = String(s).match(/^(\d+(?:\.\d+)?)/); return m ? +m[1] : 1 }
 function avgA(a) { return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null }
@@ -105,7 +113,7 @@ function dashRecompute() {
   const medTabla = Object.values(medTotals).sort((a, b) => b.unidades - a.unidades)
 
   const lbl = meses.map(fmtM)
-  const sc = { grid: { color: '#f0f0e8' }, ticks: { font: { size: 11 } } }
+  const sc = { grid: { color: C_LINEA }, ticks: { font: { size: 11 }, color: C_TEXTO } }
   const base = { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { boxWidth: 10, font: { size: 11 }, padding: 10 } } } }
 
   document.getElementById('dash-body').innerHTML = `
@@ -129,13 +137,13 @@ function dashRecompute() {
       <table>
         <thead><tr><th>#</th><th>Categoría</th><th>Medicamento</th><th style="text-align:right">Veces prescripto</th><th style="text-align:right">Unidades totales</th><th style="text-align:right">Prom. por prescripción</th></tr></thead>
         <tbody>${medTabla.map((m, i) => `<tr>
-          <td class="mono" style="font-size:11px;color:#ccc;width:36px">${i + 1}</td>
-          <td style="color:#aaa;font-size:12px">${m.categoria}</td>
+          <td class="mono" style="font-size:11px;color:var(--text3);width:36px">${i + 1}</td>
+          <td style="color:var(--text3);font-size:12px">${m.categoria}</td>
           <td style="font-weight:500">${m.producto}</td>
           <td style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px">${m.veces}</td>
           <td style="text-align:right">
             <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500">${Math.round(m.unidades).toLocaleString('es-AR')}</span>
-            <span style="font-size:11px;color:#aaa;margin-left:4px">u.</span>
+            <span style="font-size:11px;color:var(--text3);margin-left:4px">u.</span>
           </td>
           <td style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text2)">${(m.unidades / m.veces).toFixed(1)}</td>
         </tr>`).join('')}
@@ -146,11 +154,11 @@ function dashRecompute() {
     <div class="card" style="padding:0;overflow:hidden;overflow-x:auto;margin-bottom:20px">
       ${pend.length ? `<table><thead><tr><th>#</th><th>Paciente</th><th>Médico</th><th>Recepción</th><th>Días</th><th>Diagnóstico</th></tr></thead>
         <tbody>${pend.slice(0, 100).map(r => { const d = ddiff(r.fecha_recepcion, tod); return `<tr>
-          <td class="mono" style="font-size:11px;color:#bbb">${r.id}</td>
-          <td>${r.pacientes ? `<span style="font-weight:500">${r.pacientes.apellidos}, ${r.pacientes.nombres}</span><br><span style="font-size:11px;color:#bbb">DNI ${r.pacientes.dni}</span>` : '—'}</td>
+          <td class="mono" style="font-size:11px;color:var(--text3)">${r.id}</td>
+          <td>${r.pacientes ? `<span style="font-weight:500">${r.pacientes.apellidos}, ${r.pacientes.nombres}</span><br><span style="font-size:11px;color:var(--text3)">DNI ${r.pacientes.dni}</span>` : '—'}</td>
           <td>${r.medico || '—'}</td><td class="mono" style="font-size:12px">${r.fecha_recepcion}</td>
           <td><span class="badge ${d > 30 ? 'b-danger' : d > 20 ? 'b-warn' : 'b-info'}">${d}d</span></td>
-          <td style="color:#888;font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.diagnostico || '—'}</td>
+          <td style="color:var(--text2);font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.diagnostico || '—'}</td>
         </tr>` }).join('')}</tbody></table>`
       : '<div style="padding:20px;text-align:center;color:var(--green);font-size:13px">✓ Sin recetas demoradas</div>'}
     </div>
@@ -158,8 +166,8 @@ function dashRecompute() {
     <div class="card" style="padding:0;overflow:hidden;overflow-x:auto">
       ${trList.length ? `<table><thead><tr><th>#</th><th>Paciente</th><th>Médico</th><th>Disponible desde</th><th>Días esperando</th><th>Estado</th></tr></thead>
         <tbody>${trList.slice(0, 100).map(r => { const d = ddiff(r.fecha_disponible, tod); return `<tr>
-          <td class="mono" style="font-size:11px;color:#bbb">${r.id}</td>
-          <td>${r.pacientes ? `<span style="font-weight:500">${r.pacientes.apellidos}, ${r.pacientes.nombres}</span><br><span style="font-size:11px;color:#bbb">DNI ${r.pacientes.dni}</span>` : '—'}</td>
+          <td class="mono" style="font-size:11px;color:var(--text3)">${r.id}</td>
+          <td>${r.pacientes ? `<span style="font-weight:500">${r.pacientes.apellidos}, ${r.pacientes.nombres}</span><br><span style="font-size:11px;color:var(--text3)">DNI ${r.pacientes.dni}</span>` : '—'}</td>
           <td>${r.medico || '—'}</td><td class="mono" style="font-size:12px">${r.fecha_disponible}</td>
           <td><span class="badge ${d > 21 ? 'b-danger' : d > 7 ? 'b-warn' : 'b-info'}">${d}d</span></td>
           <td><span class="badge b-warn">${r.estado || 'disponible'}</span></td>
@@ -172,11 +180,11 @@ function dashRecompute() {
   Object.values(CHARTS).forEach(c => { try { c.destroy() } catch (e) {} })
 
   mkCh('ch-evol', { type: 'line', data: { labels: lbl, datasets: [
-    { label: 'Recetas', data: meses.map(m => rByM[m] || 0), borderColor: '#1e56a0', backgroundColor: 'rgba(30,86,160,.07)', tension: .35, fill: true, pointRadius: 3, yAxisID: 'y' },
-    { label: 'Prescripciones', data: meses.map(m => Math.round(pByM[m] || 0)), borderColor: '#2d7a4f', backgroundColor: 'rgba(45,122,79,.07)', tension: .35, fill: true, pointRadius: 3, yAxisID: 'y2' },
+    { label: 'Recetas', data: meses.map(m => rByM[m] || 0), borderColor: C_AZUL, backgroundColor: 'rgba(21,101,192,.08)', tension: .35, fill: true, pointRadius: 3, yAxisID: 'y' },
+    { label: 'Prescripciones', data: meses.map(m => Math.round(pByM[m] || 0)), borderColor: C_CELESTE, backgroundColor: 'rgba(47,155,212,.10)', tension: .35, fill: true, pointRadius: 3, yAxisID: 'y2' },
   ] }, options: { ...base, interaction: { mode: 'index' }, scales: { y: { ...sc, position: 'left' }, y2: { ...sc, position: 'right', grid: { drawOnChartArea: false } } } } })
 
-  mkCh('ch-prof', { type: 'bar', data: { labels: medList.map(x => x[0]), datasets: [{ data: medList.map(x => x[1]), backgroundColor: '#5c3d9a', borderRadius: 4, label: 'Recetas' }] },
+  mkCh('ch-prof', { type: 'bar', data: { labels: medList.map(x => x[0]), datasets: [{ data: medList.map(x => x[1]), backgroundColor: C_AZUL, borderRadius: 4, label: 'Recetas' }] },
     options: { ...base, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ...sc }, y: { ticks: { font: { size: 11 } } } } } })
 
   mkCh('ch-cat', { type: 'bar', data: { labels: lbl, datasets: cats.map((c, i) => ({
@@ -184,16 +192,16 @@ function dashRecompute() {
   })) }, options: { ...base, scales: { x: { stacked: true, ...sc }, y: { stacked: true, ...sc } } } })
 
   mkCh('ch-br', { type: 'bar', data: { labels: lbl, datasets: [
-    { label: 'Recep.→Dispon.', data: meses.map(m => { const a = bG[m]; return a?.length ? avgA(a) : null }), backgroundColor: '#b45309', borderRadius: 4 },
-    { label: 'Dispon.→Retiro', data: meses.map(m => { const a = bR[m]; return a?.length ? avgA(a) : null }), backgroundColor: '#1a7a72', borderRadius: 4 },
+    { label: 'Recep.→Dispon.', data: meses.map(m => { const a = bG[m]; return a?.length ? avgA(a) : null }), backgroundColor: '#0d3b66', borderRadius: 4 },
+    { label: 'Dispon.→Retiro', data: meses.map(m => { const a = bR[m]; return a?.length ? avgA(a) : null }), backgroundColor: C_CELESTE, borderRadius: 4 },
   ] }, options: { ...base, scales: { x: { ...sc }, y: { ...sc, ticks: { ...sc.ticks, callback: v => `${v}d` } } } } })
 
-  mkCh('ch-tr', { type: 'bar', data: { labels: lbl, datasets: [{ label: 'Truncados', data: meses.map(m => trByM[m] || 0), backgroundColor: '#c0392b', borderRadius: 4 }] },
+  mkCh('ch-tr', { type: 'bar', data: { labels: lbl, datasets: [{ label: 'Truncados', data: meses.map(m => trByM[m] || 0), backgroundColor: '#b3271e', borderRadius: 4 }] },
     options: { ...base, plugins: { legend: { display: false } }, scales: { x: { ...sc }, y: { ...sc } } } })
 
   mkCh('ch-vol', { type: 'bar', data: { labels: lbl, datasets: [
-    { label: 'Recetas', data: meses.map(m => rByM[m] || 0), backgroundColor: 'rgba(30,86,160,.75)', borderRadius: 3 },
-    { label: 'Prescripciones', data: meses.map(m => Math.round(pByM[m] || 0)), backgroundColor: 'rgba(45,122,79,.75)', borderRadius: 3 },
+    { label: 'Recetas', data: meses.map(m => rByM[m] || 0), backgroundColor: 'rgba(21,101,192,.85)', borderRadius: 3 },
+    { label: 'Prescripciones', data: meses.map(m => Math.round(pByM[m] || 0)), backgroundColor: 'rgba(47,155,212,.85)', borderRadius: 3 },
   ] }, options: { ...base, scales: { x: { ...sc }, y: { ...sc } } } })
 }
 

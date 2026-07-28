@@ -57,7 +57,7 @@ function showNuevaPlantilla() {
         <div class="row" style="margin-bottom:8px"><label>Buscar por DNI o apellido</label>
           <input id="npt-q" placeholder="Ej: 12345678 o García" oninput="nptBuscar()" style="width:100%"/></div>
         <div id="npt-res" style="margin-bottom:8px"></div>
-        <div id="npt-pac-info" style="display:none;padding:9px 12px;background:#f5f5f3;border-radius:8px;font-size:13px">
+        <div id="npt-pac-info" style="display:none;padding:9px 12px;background:var(--surface2);border-radius:8px;font-size:13px">
           <span id="npt-pac-lbl"></span>
           <button class="btn-s btn-sm" style="margin-left:8px;font-size:11px" onclick="nptLimpiarPac()">Cambiar</button>
         </div>
@@ -71,7 +71,7 @@ function showNuevaPlantilla() {
     <hr class="divider"/>
     <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text2);margin-bottom:12px">3. Medicamentos</p>
     <div id="npt-prods-tags" style="margin-bottom:10px"></div>
-    <div style="background:#f8f8f5;border:1px solid var(--border);border-radius:9px;padding:12px 14px">
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px">
       <p style="font-size:12px;font-weight:500;margin-bottom:10px">Agregar medicamento</p>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px">
         <div class="row"><label>Catálogo</label>
@@ -109,9 +109,9 @@ async function nptBuscar() {
       `<div style="display:flex;flex-direction:column;gap:5px">${nptSearch2.map((p, i) => `
         <div class="card card-hover" onclick="nptSelPac(${i})" style="padding:7px 12px;font-size:13px">
           <span style="font-weight:500">${p.apellidos}, ${p.nombres}</span>
-          <span style="font-size:12px;color:#aaa;margin-left:8px">DNI ${p.dni}</span>
+          <span style="font-size:12px;color:var(--text3);margin-left:8px">DNI ${p.dni}</span>
         </div>`).join('')}</div>` :
-      '<p style="font-size:12px;color:#aaa">Sin resultados.</p>'
+      '<p style="font-size:12px;color:var(--text3)">Sin resultados.</p>'
   } catch (e) {}
 }
 function nptSelPac(i) {
@@ -190,13 +190,13 @@ async function verPltProds(id, nombre) {
       <div id="plt-prods-body">
         ${prods.length ? `<table><thead><tr><th>Categoría</th><th>Producto</th><th>Cantidad</th><th>Origen</th><th></th></tr></thead>
           <tbody>${prods.map(p => `<tr>
-            <td style="color:#aaa">${p.categoria || '—'}</td>
+            <td style="color:var(--text3)">${p.categoria || '—'}</td>
             <td style="font-weight:500">${p.producto || '—'}</td>
             <td>${p.cantidad || '—'}</td>
             <td style="font-size:12px">${p.origen_producto || '—'}</td>
             <td><button class="btn-danger" onclick="pltDelProd(${p.id})">×</button></td>
           </tr>`).join('')}</tbody></table>`
-          : '<p style="font-size:13px;color:#aaa;padding:6px 0">Sin productos.</p>'}
+          : '<p style="font-size:13px;color:var(--text3);padding:6px 0">Sin productos.</p>'}
       </div>
       <div id="plt-add-form"></div>`
   } catch (e) { box.innerHTML = `<p class="err">Error: ${e.message}</p>` }

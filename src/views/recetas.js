@@ -39,12 +39,12 @@ function renderRecList(data) {
   el.innerHTML = `<div class="card" style="padding:0;overflow:hidden"><table>
     <thead><tr><th>#</th><th>Paciente</th><th>Médico</th><th>Recepción</th><th>Estado</th><th>Diagnóstico</th><th></th></tr></thead>
     <tbody>${data.map(r => `<tr>
-      <td class="mono" style="font-size:11px;color:#bbb">${r.id}</td>
-      <td>${r.pacientes ? `<span style="font-weight:500">${r.pacientes.apellidos}, ${r.pacientes.nombres}</span><br><span style="font-size:11px;color:#aaa">DNI ${r.pacientes.dni}</span>` : '—'}</td>
+      <td class="mono" style="font-size:11px;color:var(--text3)">${r.id}</td>
+      <td>${r.pacientes ? `<span style="font-weight:500">${r.pacientes.apellidos}, ${r.pacientes.nombres}</span><br><span style="font-size:11px;color:var(--text3)">DNI ${r.pacientes.dni}</span>` : '—'}</td>
       <td>${r.medico || '—'}</td>
       <td class="mono" style="font-size:12px;white-space:nowrap">${r.fecha_recepcion || '—'}</td>
       <td><span class="badge b-${r.estado || 'pendiente'}">${r.estado || 'pendiente'}</span></td>
-      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#888">${r.diagnostico || '—'}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)">${r.diagnostico || '—'}</td>
       <td><button class="btn-s btn-sm" onclick="openReceta(${r.id})">Ver / Editar</button></td>
     </tr>`).join('')}</tbody></table></div>`
 }
@@ -58,12 +58,12 @@ async function openReceta(id) {
     <button class="btn-s btn-sm" style="margin-bottom:20px" onclick="renderRecetas()">← Volver</button>
     <div style="max-width:640px;display:flex;flex-direction:column;gap:16px">
       <div class="card">
-        <p class="mono" style="font-size:11px;color:#bbb;margin-bottom:12px">RECETA #${r.id}${r.pacientes ? ` · ${r.pacientes.apellidos}, ${r.pacientes.nombres}` : ''}</p>
+        <p class="mono" style="font-size:11px;color:var(--text3);margin-bottom:12px">RECETA #${r.id}${r.pacientes ? ` · ${r.pacientes.apellidos}, ${r.pacientes.nombres}` : ''}</p>
         <div class="g2">
           <div class="row"><label>Estado (calculado)</label>
-            <div style="padding:7px 10px;background:#f8f8f5;border:1px solid var(--border);border-radius:7px;font-size:13px">
+            <div style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:13px">
               <span class="badge b-${r.estado || 'pendiente'}">${r.estado || '—'}</span>
-              <span style="font-size:11px;color:#aaa;margin-left:8px">se actualiza automáticamente</span>
+              <span style="font-size:11px;color:var(--text3);margin-left:8px">se actualiza automáticamente</span>
             </div>
           </div>
           <div class="row"><label>Médico</label><input id="e-med" value="${r.medico || ''}"/></div>
@@ -81,7 +81,7 @@ async function openReceta(id) {
         <p style="font-weight:500;margin-bottom:12px">Productos (${prods.length})</p>
         <table><thead><tr><th>Categoría</th><th>Producto</th><th>Cantidad</th><th>Origen</th></tr></thead>
         <tbody>${prods.map(p => `<tr>
-          <td style="color:#aaa">${p.categoria || '—'}</td>
+          <td style="color:var(--text3)">${p.categoria || '—'}</td>
           <td style="font-weight:500">${p.producto || '—'}</td>
           <td>${p.cantidad || '—'}</td>
           <td><span class="badge ${p.origen_producto === 'GEMPRO' ? 'b-info' : 'b-ok'}" style="font-size:10px">${p.origen_producto || '—'}</span></td>
@@ -158,7 +158,7 @@ async function renderWizBody() {
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
         ${pts.length ? pts.map(p => `<div class="card card-hover${wiz.plantilla?.id === p.id ? ' selected' : ''}" id="wpt-${p.id}" onclick="wizSelPlt(${p.id},'${esc(p.nombre)}')">
           <p style="font-weight:500">${p.nombre}</p></div>`).join('')
-          : '<p style="font-size:13px;color:#aaa">Sin plantillas para este paciente.</p>'}
+          : '<p style="font-size:13px;color:var(--text3)">Sin plantillas para este paciente.</p>'}
       </div>
       <hr class="divider"/>
       <p style="font-weight:500;margin-bottom:8px">O crear nueva plantilla</p>
@@ -214,11 +214,11 @@ function renderWizProds() {
     ${ps.length ? `<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px"><table>
         <thead><tr><th>Producto</th><th>Cantidad</th><th>Origen</th><th></th></tr></thead>
         <tbody>${ps.map(p => `<tr>
-          <td>${p.producto || '—'} ${p.categoria ? `<span style="color:#aaa;font-size:11px">[${p.categoria}]</span>` : ''}</td>
+          <td>${p.producto || '—'} ${p.categoria ? `<span style="color:var(--text3);font-size:11px">[${p.categoria}]</span>` : ''}</td>
           <td>${p.cantidad || '—'}</td><td style="font-size:12px">${p.origen_producto || '—'}</td>
           <td><button class="btn-danger" onclick="wizDelProd(${p.id})">×</button></td>
         </tr>`).join('')}</tbody></table></div>`
-      : '<p style="color:#aaa;font-size:13px;margin-bottom:12px">La plantilla no tiene productos cargados.</p>'}
+      : '<p style="color:var(--text3);font-size:13px;margin-bottom:12px">La plantilla no tiene productos cargados.</p>'}
     <div id="wiz-add-prod"></div>`
 }
 async function wizRecargarProds() {
@@ -234,7 +234,7 @@ async function wizShowAddProd() {
   }
   const lp = wiz.catalogo
   el.innerHTML = `
-    <div style="background:#f8f8f5;border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:12px">
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:12px">
       <p style="font-size:12px;font-weight:500;margin-bottom:10px">Agregar producto</p>
       <div class="g2" style="margin-bottom:10px">
         <div class="row" style="grid-column:span 2"><label>Del catálogo (opcional)</label>
@@ -289,9 +289,9 @@ async function wizBuscarPac() {
       `<div style="display:flex;flex-direction:column;gap:6px">${searchResults.map((p, i) => `
         <div class="card card-hover" onclick="wizSelPac(${i})" style="padding:9px 13px">
           <span style="font-weight:500">${p.apellidos}, ${p.nombres}</span>
-          <span style="font-size:12px;color:#aaa;margin-left:8px">DNI ${p.dni}</span>
+          <span style="font-size:12px;color:var(--text3);margin-left:8px">DNI ${p.dni}</span>
         </div>`).join('')}</div>` :
-      '<p style="font-size:13px;color:#aaa">Sin resultados.</p>'
+      '<p style="font-size:13px;color:var(--text3)">Sin resultados.</p>'
   } catch (e) {}
 }
 function wizSelPac(i) { wiz.paciente = searchResults[i]; wiz.step = 2; renderWiz() }

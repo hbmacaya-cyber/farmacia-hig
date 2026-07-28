@@ -27,7 +27,7 @@ function renderProdsTable(data) {
   el.innerHTML = `<div class="card" style="padding:0;overflow:hidden"><table>
     <thead><tr><th>Categoría</th><th>Producto</th><th></th></tr></thead>
     <tbody>${data.map(p => `<tr>
-      <td style="color:#aaa">${p.categoria || '—'}</td>
+      <td style="color:var(--text3)">${p.categoria || '—'}</td>
       <td style="font-weight:500">${p.producto || '—'}</td>
       <td><button class="btn-s btn-sm" onclick="editProd(${p.id})">Editar</button></td>
     </tr>`).join('')}</tbody></table></div>`

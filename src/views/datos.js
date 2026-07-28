@@ -67,7 +67,7 @@ export async function renderDatos() {
         <button class="btn-s btn-sm" onclick="datosClearFilters()">Limpiar filtros</button>
       </div>
       <p id="dt-count" style="font-size:12px;color:var(--text2);margin-bottom:10px"></p>
-      <div style="border:1px solid var(--border);border-radius:12px;background:#fff;overflow:hidden">
+      <div style="border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden">
         <table id="dt-table" style="width:100%;table-layout:fixed">
           <colgroup>
             <col style="width:4%">
@@ -152,10 +152,10 @@ function datosRender(data) {
   const countEl = document.getElementById('dt-count')
   if (countEl) countEl.textContent = `${sorted.length.toLocaleString('es-AR')} filas${sorted.length < (window._dtFilas || []).length ? ' (filtradas)' : ''}`
   const body = document.getElementById('dt-body'); if (!body) return
-  if (!sorted.length) { body.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:#aaa">Sin resultados.</td></tr>'; return }
+  if (!sorted.length) { body.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text3)">Sin resultados.</td></tr>'; return }
   const clip = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'
   body.innerHTML = sorted.slice(0, 2000).map(r => `<tr>
-    <td class="mono" style="font-size:11px;color:#bbb;${clip}">${r.receta_id}</td>
+    <td class="mono" style="font-size:11px;color:var(--text3);${clip}">${r.receta_id}</td>
     <td style="font-weight:500;${clip}" title="${r.paciente}">${r.paciente}</td>
     <td class="mono" style="font-size:11px;${clip}">${r.dni}</td>
     <td style="${clip}" title="${r.medico}">${r.medico}</td>
@@ -163,11 +163,11 @@ function datosRender(data) {
     <td class="mono" style="font-size:11px;${clip}">${r.fecha_disponible || '—'}</td>
     <td class="mono" style="font-size:11px;${clip}">${r.fecha_retiro || '—'}</td>
     <td><span class="badge b-${r.estado || 'pendiente'}" style="font-size:10px">${r.estado}</span></td>
-    <td style="color:#aaa;font-size:11px;${clip}" title="${r.categoria}">${r.categoria}</td>
+    <td style="color:var(--text3);font-size:11px;${clip}" title="${r.categoria}">${r.categoria}</td>
     <td style="font-weight:500;${clip}" title="${r.producto}">${r.producto}</td>
     <td style="font-size:12px;${clip}">${r.cantidad}</td>
     <td><span class="badge ${r.origen === 'GEMPRO' ? 'b-info' : 'b-ok'}" style="font-size:10px">${r.origen}</span></td>
-    <td style="color:#888;font-size:11px;${clip}" title="${r.diagnostico}">${r.diagnostico}</td>
+    <td style="color:var(--text2);font-size:11px;${clip}" title="${r.diagnostico}">${r.diagnostico}</td>
   </tr>`).join('')
 }
 

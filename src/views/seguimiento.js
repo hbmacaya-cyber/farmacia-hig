@@ -96,16 +96,16 @@ function segRecompute() {
         }).join('')}
       </div>
       <div style="display:flex;justify-content:space-between;margin-top:4px">
-        <span style="font-size:10px;color:#ccc">${fmtM(meses[0])}</span>
-        <span style="font-size:10px;color:#ccc">${fmtM(meses[meses.length - 1])}</span>
+        <span style="font-size:10px;color:var(--text3)">${fmtM(meses[0])}</span>
+        <span style="font-size:10px;color:var(--text3)">${fmtM(meses[meses.length - 1])}</span>
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2)">
         <span style="font-weight:600">Referencias:</span>
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:13px;height:13px;border-radius:2px;background:#2d7a4f;display:inline-block"></span>Con receta</span>
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:13px;height:13px;border-radius:2px;background:#ede9cf;display:inline-block"></span>Período activo sin receta</span>
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:13px;height:13px;border-radius:2px;background:#f0f0ec;display:inline-block"></span>Inactivo</span>
+        <span style="display:flex;align-items:center;gap:5px"><span class="mc mc-yes"></span>Con receta</span>
+        <span style="display:flex;align-items:center;gap:5px"><span class="mc mc-gap"></span>Período activo sin receta</span>
+        <span style="display:flex;align-items:center;gap:5px"><span class="mc mc-no"></span>Inactivo</span>
       </div>
       <span style="font-size:12px;color:var(--text2)">${rows.length} pacientes · ${meses.length} meses</span>
     </div>
