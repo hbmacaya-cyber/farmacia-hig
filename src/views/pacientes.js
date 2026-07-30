@@ -1,5 +1,5 @@
 // Pantalla: Pacientes — alta, edición y búsqueda.
-import { sb } from '../supabase.js'
+import { sb, sbAll } from '../supabase.js'
 
 let allPacientes = []
 
@@ -7,7 +7,7 @@ export async function renderPacientes() {
   const el = document.getElementById('v-pacientes')
   el.innerHTML = '<p class="loading">Cargando…</p>'
   try {
-    allPacientes = await sb('GET', 'pacientes', null, '?order=apellidos.asc&limit=500')
+    allPacientes = await sbAll('pacientes', '?order=apellidos.asc')
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <input id="pq" placeholder="Buscar por nombre o DNI…" style="width:260px" oninput="filterPac()"/>

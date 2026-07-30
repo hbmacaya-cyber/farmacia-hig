@@ -1,5 +1,5 @@
 // Pantalla: Productos — catálogo de medicamentos por categoría.
-import { sb } from '../supabase.js'
+import { sb, sbAll } from '../supabase.js'
 
 let allProductos = []
 
@@ -7,7 +7,7 @@ export async function renderProductos() {
   const el = document.getElementById('v-productos')
   el.innerHTML = '<p class="loading">Cargando…</p>'
   try {
-    allProductos = await sb('GET', 'listado_productos', null, '?order=categoria.asc,producto.asc&limit=500')
+    allProductos = await sbAll('listado_productos', '?order=categoria.asc,producto.asc')
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <input id="prodq" placeholder="Buscar producto…" style="width:240px" oninput="filterProds()"/>

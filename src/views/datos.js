@@ -1,13 +1,13 @@
 // Pantalla: Datos — tabla plana (una fila por prescripción) con filtros y export CSV.
-import { sb } from '../supabase.js'
+import { sbAll } from '../supabase.js'
 
 export async function renderDatos() {
   const el = document.getElementById('v-datos')
   el.innerHTML = '<p class="loading">Cargando…</p>'
   try {
     const [recs, prods] = await Promise.all([
-      sb('GET', 'recetas', null, '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc&limit=5000'),
-      sb('GET', 'recetas_productos', null, '?select=*&limit=50000'),
+      sbAll('recetas', '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc'),
+      sbAll('recetas_productos', '?select=*'),
     ])
     const rMap = {}; recs.forEach(r => { rMap[r.id] = r })
     const filas = prods.map(p => {
@@ -154,7 +154,15 @@ function datosRender(data) {
   const body = document.getElementById('dt-body'); if (!body) return
   if (!sorted.length) { body.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:var(--text3)">Sin resultados.</td></tr>'; return }
   const clip = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'
-  body.innerHTML = sorted.slice(0, 2000).map(r => `<tr>
+  // Tope de filas dibujadas, para que la tabla no se vuelva lenta. Si se recorta,
+  // se avisa al pie (antes se recortaba en silencio y parecía que faltaban datos).
+  const MAX_VISIBLE = 2000
+  const aviso = sorted.length > MAX_VISIBLE
+    ? `<tr><td colspan="13" style="text-align:center;padding:14px;color:var(--amber);background:var(--surface2);font-size:12px">
+         Mostrando las primeras ${MAX_VISIBLE.toLocaleString('es-AR')} de ${sorted.length.toLocaleString('es-AR')} filas.
+         Usá los filtros para achicar el resultado, o "Exportar CSV" que sí incluye todo.</td></tr>`
+    : ''
+  body.innerHTML = sorted.slice(0, MAX_VISIBLE).map(r => `<tr>
     <td class="mono" style="font-size:11px;color:var(--text3);${clip}">${r.receta_id}</td>
     <td style="font-weight:500;${clip}" title="${r.paciente}">${r.paciente}</td>
     <td class="mono" style="font-size:11px;${clip}">${r.dni}</td>
@@ -168,7 +176,7 @@ function datosRender(data) {
     <td style="font-size:12px;${clip}">${r.cantidad}</td>
     <td><span class="badge ${r.origen === 'GEMPRO' ? 'b-info' : 'b-ok'}" style="font-size:10px">${r.origen}</span></td>
     <td style="color:var(--text2);font-size:11px;${clip}" title="${r.diagnostico}">${r.diagnostico}</td>
-  </tr>`).join('')
+  </tr>`).join('') + aviso
 }
 
 function datosExportCSV() {

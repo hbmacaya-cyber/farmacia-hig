@@ -34,3 +34,35 @@ export async function sb(method, table, data, params = '') {
   const t = await r.text()
   return t ? JSON.parse(t) : []
 }
+
+// Igual que sb('GET', ...), pero trae TODAS las filas de la tabla.
+//
+// ¿Por qué hace falta? Supabase corta cualquier consulta en 1000 filas (opción
+// "Max rows" del proyecto) e IGNORA el limit que se le pida. No da error: devuelve
+// menos filas y listo. Por eso una tabla de 1262 filas se leía incompleta y las
+// prescripciones más nuevas no aparecían en Datos ni en el Dashboard.
+//
+// Este helper pide de a `page` filas y va avanzando hasta que el servidor no
+// devuelve nada más, así que funciona por más que la base siga creciendo.
+export async function sbAll(table, params = '', page = 1000) {
+  const q = new URLSearchParams(params.replace(/^\?/, ''))
+  q.delete('limit')
+  q.delete('offset')
+  // Paginar exige un orden estable y único: si no, entre página y página se pueden
+  // repetir o perder filas. Nos aseguramos de que el id sea siempre el desempate.
+  const order = q.get('order')
+  if (!order) q.set('order', 'id.asc')
+  else if (!/\bid\./.test(order)) q.set('order', `${order},id.asc`)
+
+  const out = []
+  for (let offset = 0; ;) {
+    q.set('limit', String(page))
+    q.set('offset', String(offset))
+    const chunk = await sb('GET', table, null, '?' + q)
+    out.push(...chunk)
+    // Cortamos solo con una respuesta vacía: nunca asumimos que el servidor nos dio
+    // las `page` filas que pedimos (justamente el tope que causó el problema).
+    if (!chunk.length) return out
+    offset += chunk.length
+  }
+}

@@ -1,5 +1,5 @@
 // Pantalla: Seguimiento — clasificación de pacientes por actividad.
-import { sb } from '../supabase.js'
+import { sbAll } from '../supabase.js'
 import { getMeses, fmtM } from '../util.js'
 
 let allRecetas = []
@@ -8,7 +8,7 @@ export async function renderSeguimiento() {
   const el = document.getElementById('v-seguimiento')
   el.innerHTML = '<p class="loading">Cargando…</p>'
   try {
-    const recs = await sb('GET', 'recetas', null, '?select=*,pacientes(id,nombres,apellidos,dni)&order=fecha_recepcion.asc&limit=10000')
+    const recs = await sbAll('recetas', '?select=*,pacientes(id,nombres,apellidos,dni)&order=fecha_recepcion.asc')
     allRecetas = recs
     const total = recs.length, uniq = new Set(recs.map(r => r.paciente_id).filter(Boolean)).size
     el.innerHTML = `

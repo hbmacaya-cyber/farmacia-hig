@@ -1,5 +1,5 @@
 // Pantalla: Recetas — listado, ver/editar y asistente de nueva receta.
-import { sb } from '../supabase.js'
+import { sb, sbAll } from '../supabase.js'
 import { esc, escAttr, msgErrPlantilla, mismoNombre } from '../util.js'
 
 let allRecetas = []
@@ -10,7 +10,7 @@ export async function renderRecetas() {
   const el = document.getElementById('v-recetas')
   el.innerHTML = '<p class="loading">Cargando recetas…</p>'
   try {
-    allRecetas = await sb('GET', 'recetas', null, '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc&limit=500')
+    allRecetas = await sbAll('recetas', '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc')
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -193,7 +193,7 @@ async function renderWizBody() {
     renderWizProds()
     // Catálogo de productos (para el desplegable de "Agregar"); se carga una sola vez.
     if (!wiz.catalogo) {
-      sb('GET', 'listado_productos', null, '?select=*&order=categoria.asc,producto.asc&limit=500')
+      sbAll('listado_productos', '?select=*&order=categoria.asc,producto.asc')
         .then(lp => { wiz.catalogo = lp }).catch(() => { wiz.catalogo = [] })
     }
   }
@@ -229,7 +229,7 @@ async function wizShowAddProd() {
   const el = document.getElementById('wiz-add-prod'); if (!el) return
   if (!wiz.catalogo) { // por si todavía no terminó de cargar
     el.innerHTML = '<p class="loading" style="font-size:12px">Cargando catálogo…</p>'
-    try { wiz.catalogo = await sb('GET', 'listado_productos', null, '?select=*&order=categoria.asc,producto.asc&limit=500') } catch (e) { wiz.catalogo = [] }
+    try { wiz.catalogo = await sbAll('listado_productos', '?select=*&order=categoria.asc,producto.asc') } catch (e) { wiz.catalogo = [] }
     if (!document.getElementById('wiz-add-prod')) return
   }
   const lp = wiz.catalogo

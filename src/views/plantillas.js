@@ -1,5 +1,5 @@
 // Pantalla: Plantillas — plantillas de medicamentos por paciente.
-import { sb } from '../supabase.js'
+import { sb, sbAll } from '../supabase.js'
 import { esc, msgErrPlantilla, mismoNombre } from '../util.js'
 
 let allPlantillas = []
@@ -11,7 +11,7 @@ export async function renderPlantillas() {
   const el = document.getElementById('v-plantillas')
   el.innerHTML = '<p class="loading">Cargando…</p>'
   try {
-    allPlantillas = await sb('GET', 'plantillas', null, '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc&limit=500')
+    allPlantillas = await sbAll('plantillas', '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc')
     el.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <input id="plt-q" placeholder="Buscar plantilla o paciente…" style="width:280px" oninput="filterPlantillas()"/>
@@ -94,7 +94,7 @@ function showNuevaPlantilla() {
     <p id="npt-save-err" style="min-height:14px;margin-top:6px"></p>
   </div>`
   // Cargar catálogo de productos
-  sb('GET', 'listado_productos', null, '?select=*&order=categoria.asc,producto.asc&limit=500')
+  sbAll('listado_productos', '?select=*&order=categoria.asc,producto.asc')
     .then(lp => { const s = document.getElementById('npt-sel'); if (!s) return
       lp.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.dataset.cat = p.categoria || ''; o.dataset.nom = p.producto || ''
         o.textContent = (p.categoria ? `[${p.categoria}] ` : '') + p.producto; s.appendChild(o) })
@@ -176,7 +176,7 @@ async function verPltProds(id, nombre) {
   try {
     const [prods, lp] = await Promise.all([
       sb('GET', 'plantillas_productos', null, `?plantilla_id=eq.${id}&select=*`),
-      sb('GET', 'listado_productos', null, '?select=*&order=categoria.asc,producto.asc&limit=500'),
+      sbAll('listado_productos', '?select=*&order=categoria.asc,producto.asc'),
     ])
     box._lp = lp
     box.innerHTML = `

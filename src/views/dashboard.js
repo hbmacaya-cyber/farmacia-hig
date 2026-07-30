@@ -1,6 +1,6 @@
 // Pantalla: Dashboard — KPIs y gráficos de la demanda.
 import Chart from 'chart.js/auto'
-import { sb } from '../supabase.js'
+import { sbAll } from '../supabase.js'
 import { getMeses, fmtM, ddiff } from '../util.js'
 
 let allRecetas = [], rawProductos = []
@@ -24,8 +24,8 @@ export async function renderDashboard() {
   el.innerHTML = '<p class="loading">Cargando datos…</p>'
   try {
     const [recs, prods] = await Promise.all([
-      sb('GET', 'recetas', null, '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc&limit=10000'),
-      sb('GET', 'recetas_productos', null, '?select=*&limit=50000'),
+      sbAll('recetas', '?select=*,pacientes(nombres,apellidos,dni)&order=id.desc'),
+      sbAll('recetas_productos', '?select=*'),
     ])
     allRecetas = recs; rawProductos = prods
 
